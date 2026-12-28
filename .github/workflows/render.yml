@@ -1,0 +1,22 @@
+name: Render dashboard
+
+on:
+  workflow_dispatch:   # adds a "Run workflow" button
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    env:
+      SHEET_ID: ${{ secrets.SHEET_ID }}
+      TZ: Europe/Berlin
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt  # install the packages
+      - run: python render.py   # create the image
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dashboard
+          path: dashboard.png

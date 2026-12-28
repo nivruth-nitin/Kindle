@@ -6,7 +6,7 @@ from PIL import Image, ImageDraw, ImageFont
 from habits import get_batteries, get_today, read_googleSheet, sheet_url
 
 OUTPUT_PATH = Path(__file__).parent / "dashboard.png"
-FONT_PATH = "/System/Library/Fonts/Helvetica.ttc"
+FONT_PATH = Path(__file__).parent / "fonts" / "Inter.ttf"
 
 # Vertical layout in pixels
 TITLE_Y = 70

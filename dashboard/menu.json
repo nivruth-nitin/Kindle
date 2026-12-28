@@ -1,6 +1,11 @@
 {
   "items": [
     {
+      "name": "Start dashboard",
+      "action": "/bin/sh",
+      "params": "/mnt/us/extensions/dashboard/start.sh"
+    },
+    {
       "name": "Show dashboard",
       "action": "/bin/sh",
       "params": "/mnt/us/extensions/dashboard/show.sh"

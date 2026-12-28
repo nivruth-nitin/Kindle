@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "name": "Show dashboard",
+      "action": "/bin/sh",
+      "params": "/mnt/us/extensions/dashboard/show.sh"
+    },
+    {
+      "name": "Test download",
+      "action": "/bin/sh",
+      "params": "/mnt/us/extensions/dashboard/test.sh"
+    }
+  ]
+}

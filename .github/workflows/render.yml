@@ -3,7 +3,7 @@ name: Render dashboard
 on:
   workflow_dispatch:
   schedule:
-    - cron: '0 23:00 * * *'   # adds a "Run workflow" button
+    - cron: '0 23 * * *'   # adds a "Run workflow" button
 
 jobs:
   render:

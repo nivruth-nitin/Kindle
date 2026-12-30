@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from habits import get_batteries, get_today, read_googleSheet, sheet_url
+from habits import get_batteries, get_today, read_googleSheet, get_current_completion, sheet_url
 
 OUTPUT_PATH = Path(__file__).parent / "dashboard.png"
 FONT_PATH = Path(__file__).parent / "fonts" / "Inter.ttf"
@@ -15,6 +15,9 @@ FIRST_WEEK_Y = 215
 WEEK_HEIGHT = 100     # leaves room for months that span 6 weeks
 BATTERY_OFFSET = 42   # distance from a date down to its battery
 CIRCLE_RADIUS = 24
+COMPLETION_CIRCLE_RADIUS = 54
+COMPLETION_CIRCLE_X = 520
+COMPLETION_CIRCLE_Y = 735
 
 def column_x(col: int) -> int:
     column_width = 600 / 7
@@ -39,7 +42,13 @@ def draw_battery(draw: ImageDraw.ImageDraw, x: int, y: int, symbols: str):
         )
 
 
-def render_calendar(today: int, month: int, year: int, batteries: list[str]) -> Image.Image:
+def render_calendar(
+    today: int,
+    month: int,
+    year: int,
+    batteries: list[str],
+    completion_percentage: float,
+) -> Image.Image:
     # Create a white grayscale canvas
     image = Image.new("L", (600, 800), 255)
 
@@ -50,6 +59,7 @@ def render_calendar(today: int, month: int, year: int, batteries: list[str]) -> 
     title_font = ImageFont.truetype(FONT_PATH, 40)
     weekday_font = ImageFont.truetype(FONT_PATH, 22)
     date_font = ImageFont.truetype(FONT_PATH, 28)
+    completion_font = ImageFont.truetype(FONT_PATH, 32)
 
     # Draw month and year
     title = f"{calendar.month_name[month]} {year}"
@@ -79,6 +89,25 @@ def render_calendar(today: int, month: int, year: int, batteries: list[str]) -> 
 
             draw_battery(draw, x, y + BATTERY_OFFSET, batteries[day - 1])
 
+    draw.ellipse(
+        (
+            COMPLETION_CIRCLE_X - COMPLETION_CIRCLE_RADIUS,
+            COMPLETION_CIRCLE_Y - COMPLETION_CIRCLE_RADIUS,
+            COMPLETION_CIRCLE_X + COMPLETION_CIRCLE_RADIUS,
+            COMPLETION_CIRCLE_Y + COMPLETION_CIRCLE_RADIUS,
+        ),
+        fill=255,
+        outline=0,
+        width=4,
+    )
+    draw.text(
+        (COMPLETION_CIRCLE_X, COMPLETION_CIRCLE_Y),
+        f"{completion_percentage:.0f}%",
+        font=completion_font,
+        fill=0,
+        anchor="mm",
+    )
+
     return image
 
 
@@ -87,8 +116,15 @@ def main():
     current_date, current_day, current_month, current_year = get_today()
 
     batteries = get_batteries(df, current_date, current_month, current_year)
+    completion_percentage = get_current_completion(df, current_day, current_month, current_year)
 
-    image = render_calendar(current_day, current_month, current_year, batteries)
+    image = render_calendar(
+        current_day,
+        current_month,
+        current_year,
+        batteries,
+        completion_percentage,
+    )
     image.save(OUTPUT_PATH)
 
 if __name__ == "__main__":

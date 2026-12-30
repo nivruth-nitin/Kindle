@@ -94,14 +94,27 @@ def get_batteries(df: pd.DataFrame, current_date: str, month: int, year: int) ->
 
     return [battery(done) for done in df_month['Done'].tolist()]
 
+def get_current_completion(df: pd.DataFrame, day: int, month: int, year: int) -> float:
+    df_month = get_month_data(df, month, year)
+    df_through_yesterday = df_month.iloc[:day - 1]  # today isn't finished yet
+    current_habit_days_counted = len(df_through_yesterday)
+    total_percentage = pd.to_numeric(
+        df_through_yesterday['Done'].astype(str).str.replace('%', '', regex=False),
+        errors='coerce'
+    ).sum()
+    completion_percentage = (total_percentage / current_habit_days_counted) if current_habit_days_counted > 0 else 0
+    return completion_percentage
+
 def main():
     df, _ = read_googleSheet(sheet_url)
     current_date, current_day, current_month, current_year = get_today()
     #current_date, current_day, current_month, current_year = "10/01/2027", 10, 1, 2027
 
     battery_month = get_batteries(df, current_date, current_month, current_year)
+    completion_percentage = get_current_completion(df, current_day, current_month, current_year)
 
     print_calender(current_day, current_month, current_year, battery_month)
+    print(f"Current Completion: {completion_percentage:.0f}%")
 
 if __name__ == "__main__":
     main() 

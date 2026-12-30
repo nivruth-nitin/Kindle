@@ -2,11 +2,12 @@ name: Render dashboard
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
   schedule:
     - cron: '17 23 * * *'
     - cron: '37 1 * * *'
     - cron: '23 4 * * *'
-    - cron: '7,22,37,52 * * * *'   # temporary test, remove once a scheduled run appears
 
 jobs:
   render:
